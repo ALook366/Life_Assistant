@@ -1,0 +1,49 @@
+# DeepBuddy Docker Compose
+# Запуск бота в контейнере
+
+version: '3.8'
+
+services:
+  bot:
+    build: .
+    container_name: deepbuddy_bot
+    restart: unless-stopped
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      # AI провайдер: openrouter (рекомендуется), deepseek, openai, anthropic, ollama, free
+      - AI_PROVIDER=${AI_PROVIDER:-openrouter}
+      - AI_API_KEY=${AI_API_KEY}
+      - AI_BASE_URL=${AI_BASE_URL:-}
+      # Модель: auto (автовыбор для openrouter) или конкретная модель
+      - AI_MODEL=${AI_MODEL:-auto}
+      - AI_AUTO_SELECT=${AI_AUTO_SELECT:-true}
+      - AI_TEMPERATURE=${AI_TEMPERATURE:-0.5}
+      - AI_MAX_TOKENS=${AI_MAX_TOKENS:-2000}
+      - DEBUG=${DEBUG:-false}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - ./logs:/app/logs
+      - ./.env:/app/.env:ro
+    networks:
+      - deepbuddy_network
+
+  # Опционально: Ollama для локальных моделей
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: deepbuddy_ollama
+  #   restart: unless-stopped
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #   networks:
+  #     - deepbuddy_network
+  #   environment:
+  #     - OLLAMA_HOST=0.0.0.0
+
+networks:
+  deepbuddy_network:
+    driver: bridge
+
+# volumes:
+#   ollama_data:
